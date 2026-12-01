@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.super-v-clipboard"
+          path="/org/gnome/shell/extensions/super-v-clipboard/">
+    <key name="show-clipboard-history" type="as">
+      <default>['&lt;Super&gt;v']</default>
+      <summary>Open the clipboard history picker</summary>
+    </key>
+  </schema>
+</schemalist>
