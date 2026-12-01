@@ -8,7 +8,9 @@ The screenshot includes a cropped preview of “Province of the South of France�
 
 ## Install
 
-Download the latest `.deb` from the repository’s **Releases** page. In the folder containing the download, run:
+Download the **v1.0.0** Debian installer and open a terminal in the download folder. [Download the installer](https://github.com/CodeWithKaushal/super-v-clipboard/releases/download/v1.0.0/super-v-clipboard_2.2-1_all.deb)
+
+Run this command to install and enable the picker.
 
 ```sh
 sudo apt install ./super-v-clipboard_2.2-1_all.deb && super-v-clipboard enable
