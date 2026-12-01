@@ -1,8 +1,8 @@
 {
-  "uuid": "super-v-clipboard@kaushal.local",
+  "uuid": "super-v-clipboard@clipboard.local",
   "name": "Clipboard History",
   "description": "Open a local history of copied text and images with Super+V.",
   "shell-version": ["46"],
   "settings-schema": "org.gnome.shell.extensions.super-v-clipboard",
-  "version": 3
+  "version": 4
 }

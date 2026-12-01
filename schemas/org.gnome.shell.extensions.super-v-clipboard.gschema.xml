@@ -6,5 +6,9 @@
       <default>['&lt;Super&gt;v']</default>
       <summary>Open the clipboard history picker</summary>
     </key>
+    <key name="saved-notification-shortcuts" type="as">
+      <default>[]</default>
+      <summary>Notification shortcuts saved when enabling Super+V</summary>
+    </key>
   </schema>
 </schemalist>

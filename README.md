@@ -1,67 +1,60 @@
 # Super+V Clipboard
 
-Super+V Clipboard is a clipboard history extension for GNOME Shell 46. It opens near your pointer and shows recent text, copied images, and screenshots copied to the clipboard.
+A native clipboard picker for **GNOME Shell 46 on Ubuntu 24.04**. Press **Super+V** to browse recent text, images, and screenshots near your pointer. It was tested on Wayland.
 
-- **Paste** by clicking a card or using **↑ / ↓** and **Enter**.
-- **Scroll** through older clips while the title and **Clear unpinned** stay visible.
-- **Pin** clips to keep them after signing out or restarting. The trash button removes one clip.
-- **Esc** closes the picker.
+![Super+V Clipboard on GNOME with a selected image, pinned text, and a scrollable history](docs/clipboard-history.png)
 
-History stays on your machine. Recent clips live in memory, up to 30 items within a 48 MiB budget. Up to 12 pinned clips are stored under `${XDG_DATA_HOME:-~/.local/share}/super-v-clipboard/pins`. Individual limits are 1 MiB for text and 12 MiB for images.
+The screenshot includes a cropped preview of “Province of the South of France” by OrbiteLambda. [Artwork source](https://canonical.com/blog/the-coronation-of-a-new-mascot-noble-numbat) · [Screenshot license: CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
-## Install on Ubuntu 24.04
+## Install
 
-This release targets **GNOME Shell 46** and was tested on Wayland. Download the `.deb` from [GitHub Releases](https://github.com/CodeWithKaushal/super-v-clipboard/releases/latest), open a terminal in the download folder, and run:
+Download the latest `.deb` from the repository’s **Releases** page. In the folder containing the download, run:
 
 ```sh
-sudo apt install ./super-v-clipboard_2.1-1_all.deb
+sudo apt install ./super-v-clipboard_2.2-1_all.deb && super-v-clipboard enable
 ```
 
-Sign out and back in once, then enable the extension as your normal user.
+Sign out and back in once, then press **Super+V**. Setup frees **Super+V** from the GNOME notification list and keeps its other shortcuts.
 
-```sh
-gnome-extensions enable super-v-clipboard@kaushal.local
-```
+## Use it
 
-If **Super+V** opens GNOME notifications, change the notification-list shortcut under **Settings → Keyboard → View and Customize Shortcuts**. On a stock GNOME shortcut setup, this sets the notification list to **Super+M**.
+| Action | Control |
+| --- | --- |
+| Open history | **Super+V** |
+| Paste from history | Click a card, or use **↑ / ↓** and **Enter** |
+| Keep a clip across restarts | Click its pin |
+| Remove a clip | Click its trash icon |
+| Clear recent clips | Click **Clear unpinned** |
+| Close the picker | **Esc** |
 
-```sh
-gsettings set org.gnome.shell.keybindings toggle-message-tray "['<Super>m']"
-```
-
-## Build from source
-
-From the repository root, build a Debian package using `dpkg-deb` and `glib-compile-schemas`.
-
-```sh
-sh build-deb.sh
-```
-
-The package is written to `dist/`. To install from source for your user account without `sudo`, use the GNOME extension bundle.
-
-```sh
-mkdir -p dist
-gnome-extensions pack . --extra-source=history.js --extra-source=picker.js --out-dir=dist --force
-gnome-extensions install --force dist/super-v-clipboard@kaushal.local.shell-extension.zip
-```
-
-Sign out and back in, then run the same enable command.
+Recent clips stay in memory. Pins are stored locally under `${XDG_DATA_HOME:-~/.local/share}/super-v-clipboard/pins`. The picker retains up to 30 recent items within 48 MiB and up to 12 pins. Individual limits are 1 MiB for text and 12 MiB for images.
 
 ## Uninstall
 
 ```sh
-gnome-extensions disable super-v-clipboard@kaushal.local
-sudo apt remove super-v-clipboard
+super-v-clipboard disable && sudo apt remove super-v-clipboard
 ```
 
-For a per-user installation, use `gnome-extensions uninstall super-v-clipboard@kaushal.local` after disabling it.
+Disable restores the original notification shortcut when its bindings still match the setup change.
 
-## Source layout
+## Build from source
 
-- `extension.js` registers the shortcut and restores focus for pasting.
-- `history.js` reads clipboard changes, keeps recent clips, and saves pinned items.
-- `picker.js` and `stylesheet.css` implement the popup.
-- `schemas/` defines the shortcut setting.
+Run `sh build-deb.sh` from the repository root with `dpkg-deb` and `glib-compile-schemas` installed. The Debian package is written to `dist/`.
+
+For a per-user installation, build and install a GNOME extension bundle:
+
+```sh
+mkdir -p dist
+gnome-extensions pack . --extra-source=history.js --extra-source=picker.js --out-dir=dist --force
+gnome-extensions install --force dist/super-v-clipboard@clipboard.local.shell-extension.zip
+gjs -m tools/super-v-clipboard enable
+```
+
+Sign out and back in once. To remove this installation, run `gjs -m tools/super-v-clipboard disable` followed by `gnome-extensions uninstall super-v-clipboard@clipboard.local`.
+
+## Maintainer
+
+**Kaushal Divekar** · [kaushaldivekar08@gmail.com](mailto:kaushaldivekar08@gmail.com)
 
 ## License
 

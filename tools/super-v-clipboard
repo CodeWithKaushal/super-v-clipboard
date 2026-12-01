@@ -1,0 +1,114 @@
+#!/usr/bin/gjs -m
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import System from 'system';
+
+const UUID = 'super-v-clipboard@clipboard.local';
+const SCHEMA = 'org.gnome.shell.extensions.super-v-clipboard';
+const NOTIFICATIONS = 'toggle-message-tray';
+const SAVED_SHORTCUTS = 'saved-notification-shortcuts';
+
+function extensionDirectories() {
+    return [GLib.get_user_data_dir(), ...GLib.get_system_data_dirs()].map(directory =>
+        Gio.File.new_for_path(GLib.build_filenamev([directory, 'gnome-shell', 'extensions'])));
+}
+
+function isOlderInstall(directories, uuid) {
+    if (uuid === UUID || !uuid.startsWith('super-v-clipboard@'))
+        return false;
+
+    return directories.some(directory => {
+        try {
+            const metadata = directory.get_child(uuid).get_child('metadata.json');
+            const [bytes] = metadata.load_bytes(null);
+            const info = JSON.parse(new TextDecoder().decode(bytes.get_data()));
+            return info.uuid === uuid && info['settings-schema'] === SCHEMA;
+        } catch {
+            return false;
+        }
+    });
+}
+
+function withoutSuperV(shortcuts) {
+    return shortcuts.filter(shortcut => shortcut.toLowerCase() !== '<super>v');
+}
+
+function setIfChanged(settings, key, value) {
+    if (JSON.stringify(settings.get_strv(key)) === JSON.stringify(value))
+        return;
+    if (!settings.set_strv(key, value))
+        throw new Error(`GNOME’s "${key}" setting is locked.`);
+}
+
+function configureShortcut(notifications, settings, enable) {
+    const shortcuts = notifications.get_strv(NOTIFICATIONS);
+    if (enable) {
+        const available = withoutSuperV(shortcuts);
+        if (available.length === shortcuts.length)
+            return;
+        if (!notifications.is_writable(NOTIFICATIONS))
+            throw new Error('The notification shortcut is locked. Free Super+V in GNOME Settings first.');
+        setIfChanged(settings, SAVED_SHORTCUTS, shortcuts);
+        setIfChanged(notifications, NOTIFICATIONS, available);
+    } else {
+        const saved = settings.get_strv(SAVED_SHORTCUTS);
+        if (saved.length && JSON.stringify(shortcuts) === JSON.stringify(withoutSuperV(saved)))
+            setIfChanged(notifications, NOTIFICATIONS, saved);
+        setIfChanged(settings, SAVED_SHORTCUTS, []);
+    }
+}
+
+function configure(enable) {
+    if (GLib.get_user_name() === 'root')
+        throw new Error('Run this command as your desktop user without sudo.');
+
+    const directories = extensionDirectories();
+    const installed = directories.map(directory => directory.get_child(UUID)).find(directory =>
+        directory.get_child('schemas').get_child('gschemas.compiled').query_exists(null));
+
+    if (!installed)
+        throw new Error('Install the Super+V Clipboard package first.');
+
+    const defaultSchemas = Gio.SettingsSchemaSource.get_default();
+    const localSchemas = Gio.SettingsSchemaSource.new_from_directory(
+        installed.get_child('schemas').get_path(), defaultSchemas, false);
+    const settings = new Gio.Settings({settings_schema: localSchemas.lookup(SCHEMA, false)});
+    const shell = new Gio.Settings({schema_id: 'org.gnome.shell'});
+    const notifications = new Gio.Settings({schema_id: 'org.gnome.shell.keybindings'});
+
+    if (enable && shell.get_boolean('disable-user-extensions'))
+        throw new Error('Turn on extensions in the GNOME Extensions app, then try again.');
+
+    shell.delay();
+    const active = shell.get_strv('enabled-extensions')
+        .filter(uuid => uuid !== UUID && (!enable || !isOlderInstall(directories, uuid)));
+    if (enable) {
+        active.push(UUID);
+        const disabled = shell.get_strv('disabled-extensions').filter(uuid => uuid !== UUID);
+        setIfChanged(shell, 'disabled-extensions', disabled);
+    }
+    setIfChanged(shell, 'enabled-extensions', active);
+    configureShortcut(notifications, settings, enable);
+    shell.apply();
+    Gio.Settings.sync();
+
+    print(enable
+        ? 'Super+V Clipboard is enabled. Sign out and back in once, then press Super+V.'
+        : 'Super+V Clipboard is disabled.');
+}
+
+const [command = '--help', ...rest] = ARGV;
+if (rest.length || !['enable', 'disable', '--help', '-h'].includes(command)) {
+    printerr('Usage: super-v-clipboard enable|disable');
+    System.exit(2);
+}
+if (command === '--help' || command === '-h') {
+    print('Usage: super-v-clipboard enable|disable');
+} else {
+    try {
+        configure(command === 'enable');
+    } catch (error) {
+        printerr(error.message);
+        System.exit(1);
+    }
+}
