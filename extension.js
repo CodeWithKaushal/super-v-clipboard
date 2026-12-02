@@ -1,3 +1,4 @@
+import Gio from 'gi://Gio';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
@@ -8,6 +9,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {ClipboardHistory} from './history.js';
 import {ClipboardPicker} from './picker.js';
+import {configureNotificationShortcut} from './shortcut.js';
 
 const SHORTCUT = 'show-clipboard-history';
 const TERMINALS = new Set(['org.gnome.Terminal.desktop', 'org.gnome.Console.desktop']);
@@ -21,23 +23,42 @@ export default class SuperVClipboard extends Extension {
         this._picker = null;
         this._pasteTimeout = 0;
         this._settings = this.getSettings();
-        this._history = new ClipboardHistory(global.display.get_selection(), () => {
-            this._picker?.update(this._history.entries);
-        });
-        this._monitorChangedId = Main.layoutManager.connect('monitors-changed', () => this._closePicker());
-        Main.wm.addKeybinding(SHORTCUT, this._settings, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
-            Shell.ActionMode.NORMAL, () => this._openPicker());
+        this._notifications = new Gio.Settings({schema_id: 'org.gnome.shell.keybindings'});
+        try {
+            configureNotificationShortcut(this._notifications, this._settings, true);
+            this._history = new ClipboardHistory(global.display.get_selection(), () => {
+                this._picker?.update(this._history.entries);
+            });
+            this._monitorChangedId = Main.layoutManager.connect('monitors-changed', () => this._closePicker());
+            const binding = Main.wm.addKeybinding(SHORTCUT, this._settings, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+                Shell.ActionMode.NORMAL, () => this._openPicker());
+            this._shortcutActive = binding !== Meta.KeyBindingAction.NONE;
+            if (!this._shortcutActive)
+                throw new Error('Could not register the clipboard history shortcut.');
+        } catch (error) {
+            this.disable();
+            throw error;
+        }
     }
 
     disable() {
-        Main.wm.removeKeybinding(SHORTCUT);
-        Main.layoutManager.disconnect(this._monitorChangedId);
+        if (this._shortcutActive)
+            Main.wm.removeKeybinding(SHORTCUT);
+        if (this._monitorChangedId)
+            Main.layoutManager.disconnect(this._monitorChangedId);
         this._cancelPaste();
         this._closePicker();
-        this._history.destroy();
-        this._history = null;
-        this._settings = null;
-        this._keyboard = null;
+        this._history?.destroy();
+        try {
+            configureNotificationShortcut(this._notifications, this._settings, false);
+        } finally {
+            this._shortcutActive = false;
+            this._monitorChangedId = 0;
+            this._history = null;
+            this._settings = null;
+            this._notifications = null;
+            this._keyboard = null;
+        }
     }
 
     _openPicker() {

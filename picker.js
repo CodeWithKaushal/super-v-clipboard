@@ -8,8 +8,8 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-const PANEL_WIDTH = 406;
-const MAX_LIST_HEIGHT = 288;
+const PANEL_WIDTH = 360;
+const PANEL_HEIGHT = 540;
 const IMAGE_ROW_HEIGHT = 145;
 const PASTE_HINT = '↑↓ Move   ↵ Paste';
 
@@ -67,7 +67,11 @@ export class ClipboardPicker {
         this._panel.add_child(header);
 
         this._list = new St.BoxLayout({vertical: true, style_class: 'super-v-list'});
-        this._scroll = new St.ScrollView({style_class: 'super-v-scroll', overlay_scrollbars: false});
+        this._scroll = new St.ScrollView({
+            style_class: 'super-v-scroll',
+            overlay_scrollbars: false,
+            y_expand: true,
+        });
         this._scroll.set_policy(St.PolicyType.NEVER, St.PolicyType.AUTOMATIC);
         this._scroll.set_child(this._list);
         this._panel.add_child(this._scroll);
@@ -130,8 +134,7 @@ export class ClipboardPicker {
             return false;
 
         const area = Main.layoutManager.getWorkAreaForMonitor(monitor.index);
-        this._anchor = {x, y, area};
-        this._panel.set_width(Math.min(PANEL_WIDTH, area.width - 20));
+        this._positionPanel(x, y, area);
         Main.uiGroup.add_child(this._overlay);
         this.update(entries);
 
@@ -161,8 +164,6 @@ export class ClipboardPicker {
                 style_class: 'super-v-empty',
             }));
         }
-        this._positionPanel();
-
         if (this._grab) {
             const match = this._rows.find(row => row.entry.id === previous?.entry.id);
             const target = match
@@ -180,15 +181,13 @@ export class ClipboardPicker {
         this._rows = [];
     }
 
-    _positionPanel() {
-        const {x, y, area} = this._anchor;
+    _positionPanel(x, y, area) {
         const margin = 10;
         const gap = 12;
-        const width = this._panel.get_width();
-        const [, contentHeight] = this._list.get_preferred_height(width);
-        this._scroll.set_height(Math.min(contentHeight, MAX_LIST_HEIGHT, area.height - 125));
+        const width = Math.min(PANEL_WIDTH, area.width - 2 * margin);
+        const height = Math.min(PANEL_HEIGHT, area.height - 2 * margin);
+        this._panel.set_size(width, height);
 
-        const [, height] = this._panel.get_preferred_height(width);
         const right = area.x + area.width - margin;
         const bottom = area.y + area.height - margin;
         const left = x + gap + width <= right ? x + gap : x - gap - width;

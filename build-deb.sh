@@ -3,7 +3,7 @@ set -eu
 
 source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 output_dir=${1:-"$source_dir/dist"}
-version=1.0.0-1
+version=1.1.0-1
 # Keep upgrades from the earlier 2.x builds working.
 package_version=1:$version
 name=super-v-clipboard
@@ -16,7 +16,7 @@ extension="$package_root/usr/share/gnome-shell/extensions/$uuid"
 docs="$package_root/usr/share/doc/$name"
 
 install -d -m 0755 "$package_root/DEBIAN" "$extension/schemas" "$package_root/usr/bin" "$docs/docs" "$output_dir"
-for file in extension.js history.js picker.js metadata.json stylesheet.css; do
+for file in extension.js history.js picker.js shortcut.js metadata.json stylesheet.css; do
     install -m 0644 "$source_dir/$file" "$extension/$file"
 done
 install -m 0755 "$source_dir/tools/$name" "$package_root/usr/bin/$name"

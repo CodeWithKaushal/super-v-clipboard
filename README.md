@@ -2,21 +2,21 @@
 
 A native clipboard picker for **GNOME Shell 46 on Ubuntu 24.04**. Press **Super+V** to browse recent text, images, and screenshots near your pointer. It was tested on Wayland.
 
-![Super+V Clipboard on GNOME with a selected image, pinned text, and a scrollable history](docs/clipboard-history.png)
+![Super+V Clipboard with the same popup size for empty history and sample text, links, and images](docs/clipboard-history.png)
 
 The screenshot includes a cropped preview of “Province of the South of France” by OrbiteLambda. [Artwork source](https://canonical.com/blog/the-coronation-of-a-new-mascot-noble-numbat) · [Screenshot license: CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
 ## Install
 
-Download the **v1.0.0** Debian installer and open a terminal in the download folder. [Download the installer](https://github.com/CodeWithKaushal/super-v-clipboard/releases/download/v1.0.0/super-v-clipboard_1.0.0-1_all.deb)
-
-Run this command to install and enable the picker.
+On Ubuntu 24.04 with GNOME Shell 46, paste this command into a terminal to download, install, and enable Super+V Clipboard. [Download the Debian installer](https://github.com/CodeWithKaushal/super-v-clipboard/releases/download/v1.1.0/super-v-clipboard_1.1.0-1_all.deb)
 
 ```sh
-sudo apt install ./super-v-clipboard_1.0.0-1_all.deb && super-v-clipboard enable
+deb=$(mktemp --suffix=.deb) && wget -qO "$deb" 'https://github.com/CodeWithKaushal/super-v-clipboard/releases/download/v1.1.0/super-v-clipboard_1.1.0-1_all.deb' && chmod 644 "$deb" && sudo apt install -y "$deb" && super-v-clipboard enable && rm -f "$deb"
 ```
 
-Sign out and back in once, then press **Super+V**. Setup frees **Super+V** from the GNOME notification list and keeps its other shortcuts.
+Sign out of Ubuntu and back in once, then press **Super+V**.
+
+A first-time install through the approved GNOME Extensions listing can activate immediately in the current session. [GNOME Extensions listing](https://extensions.gnome.org/extension/12126/superv-clipboard/)
 
 ## Use it
 
@@ -47,7 +47,7 @@ For a per-user installation, build and install a GNOME extension bundle:
 
 ```sh
 mkdir -p dist
-gnome-extensions pack . --extra-source=history.js --extra-source=picker.js --out-dir=dist --force
+gnome-extensions pack . --extra-source=history.js --extra-source=picker.js --extra-source=shortcut.js --extra-source=LICENSE --out-dir=dist --force
 gnome-extensions install --force dist/super-v-clipboard@clipboard.local.shell-extension.zip
 gjs -m tools/super-v-clipboard enable
 ```
