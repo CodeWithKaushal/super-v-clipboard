@@ -8,12 +8,12 @@ The screenshot includes a cropped preview of â€œProvince of the South of Franceâ
 
 ## Install
 
-Download the **v1.0.0** Debian installer and open a terminal in the download folder. [Download the installer](https://github.com/CodeWithKaushal/super-v-clipboard/releases/download/v1.0.0/super-v-clipboard_2.2-1_all.deb)
+Download the **v1.0.0** Debian installer and open a terminal in the download folder. [Download the installer](https://github.com/CodeWithKaushal/super-v-clipboard/releases/download/v1.0.0/super-v-clipboard_1.0.0-1_all.deb)
 
 Run this command to install and enable the picker.
 
 ```sh
-sudo apt install ./super-v-clipboard_2.2-1_all.deb && super-v-clipboard enable
+sudo apt install ./super-v-clipboard_1.0.0-1_all.deb && super-v-clipboard enable
 ```
 
 Sign out and back in once, then press **Super+V**. Setup frees **Super+V** from the GNOME notification list and keeps its other shortcuts.

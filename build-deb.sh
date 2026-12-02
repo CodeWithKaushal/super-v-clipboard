@@ -3,7 +3,9 @@ set -eu
 
 source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 output_dir=${1:-"$source_dir/dist"}
-version=2.2-1
+version=1.0.0-1
+# Keep upgrades from the earlier 2.x builds working.
+package_version=1:$version
 name=super-v-clipboard
 uuid=$name@clipboard.local
 
@@ -28,7 +30,7 @@ install -m 0644 "$source_dir/docs/clipboard-history.png" "$docs/docs/clipboard-h
 
 cat > "$package_root/DEBIAN/control" <<EOF
 Package: $name
-Version: $version
+Version: $package_version
 Section: gnome
 Priority: optional
 Architecture: all
